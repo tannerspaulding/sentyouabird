@@ -52,7 +52,7 @@ h1{font-weight:800;font-size:clamp(32px,9vw,50px);line-height:1.05;text-wrap:bal
 .alt{background:var(--cream)}
 .fluff{position:absolute;z-index:3;left:50%;top:52%;width:13px;height:30px;border-radius:100% 0 100% 0;pointer-events:none}
 
-#make{min-height:100%;background:var(--hedge);padding-bottom:32px}
+#make{min-height:100%;background:var(--hedge)}
 .sky{position:relative;overflow:hidden;background:linear-gradient(#7fd0de,#d8f1e4);padding-top:26px;text-align:center}
 .sky h1{padding:0 20px}
 #pose{display:block;width:100%;height:min(300px,42vh);min-height:220px;margin-top:4px;overflow:visible}
@@ -68,9 +68,14 @@ fieldset{border:0;margin:0;padding:0}
 .f::placeholder{color:#6d7890;font-weight:500}
 select.f{appearance:none;-webkit-appearance:none;padding-right:46px;text-overflow:ellipsis;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'%3E%3Cpath d='M3 3l7 7 7-7' fill='none' stroke='%2314284f' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:18px;background-position:right 15px center}
 textarea.f{resize:none;height:84px}
-#own{margin-top:10px}
-#count{display:flex;justify-content:space-between;gap:12px;margin-top:5px;font-size:15px}
-#count b{flex:none;font-weight:700}
+#own,#own2{margin-top:10px}
+.count{display:flex;justify-content:space-between;gap:12px;margin-top:5px;font-size:15px}
+.count b{flex:none;font-weight:700;margin-left:auto}
+#then{display:flex;align-items:center;gap:12px;margin-top:10px;padding:9px 6px 9px 14px;background:#ffe7a3;border-radius:16px}
+#then p{flex:1;font-size:16px;line-height:1.3}
+#then b{display:block;font-size:14px;font-weight:500}
+#line2{font-weight:700;overflow-wrap:anywhere}
+#edit{flex:none;min-height:46px;padding:4px 10px;border:0;background:none;font-weight:800;font-size:16px;text-decoration:underline;text-underline-offset:4px}
 .bad{color:#b3201c;font-weight:700}
 .birds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .birds label{position:relative;cursor:pointer}
@@ -79,11 +84,16 @@ textarea.f{resize:none;height:84px}
 .birds svg{display:block;width:100%;height:74px;margin-bottom:2px}
 .birds :checked+span{background:var(--sun);border-color:var(--ink)}
 .birds :focus-visible+span{outline:4px solid var(--red);outline-offset:3px}
-#copy{width:100%;min-height:60px;background:var(--red);color:#fff;font-size:22px}
-#url{display:block;max-height:2.9em;overflow:hidden;margin:0 0 12px;text-align:center;font-size:15px;color:#33456b;overflow-wrap:anywhere}
-.two{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;margin-top:17px}
-.two .go{padding:8px 10px;font-size:17px;background:#fff}
-#msg{min-height:24px;margin-top:14px;text-align:center;font-weight:700}
+#play{background:#fff}
+#bar{position:sticky;bottom:0;z-index:3;margin-top:22px;padding:12px max(12px,50% - 240px) 17px;background:#123f2c;border-top:3px solid var(--ink)}
+.do{display:flex;gap:12px}
+#copy{flex:1;min-height:58px;background:var(--red);color:#fff;font-size:22px}
+#share{flex:none;width:66px;padding:0;display:grid;place-items:center}
+#share[hidden]{display:none}
+#msg{text-align:center;font-weight:700;color:var(--cream);margin-bottom:10px}
+#msg:empty{display:none}
+#msg.bad{color:#ffd0c4}
+#url{display:block;max-height:4.4em;overflow:auto;margin-bottom:12px;padding:8px 12px;border-radius:12px;background:#fff;font-size:15px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .fine{width:min(440px,100% - 40px);margin:22px auto 0;text-align:center;color:var(--cream);font-size:15px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -120,12 +130,13 @@ textarea.f{resize:none;height:84px}
     <div class="names"><div><label class="t" for="to">To</label><input class="f" id="to" maxlength="16" placeholder="Their name" autocapitalize="words"></div><div><label class="t" for="from">From</label><input class="f" id="from" maxlength="16" placeholder="Your name" autocapitalize="words"></div></div>
     <fieldset><legend>Pick a bird</legend><div class="birds" id="birds"></div></fieldset>
     <div><label class="t" for="pick">What it says at the end</label><select class="f" id="pick"></select>
-      <div id="own" hidden><textarea class="f" id="text" rows="2" aria-label="Your own phrase" aria-describedby="count" placeholder="Say it your way"></textarea><p id="count"><span id="why"></span><b id="n"></b></p></div></div>
-    <div><output id="url"></output><button type="button" class="go" id="copy">Copy the link</button>
-      <div class="two"><button type="button" class="go" id="share">Share it</button><button type="button" class="go" id="play">Try it first</button></div>
-      <p id="msg" role="status"></p></div>
+      <div id="own" hidden><textarea class="f" id="text" rows="2" aria-label="Your own phrase" aria-describedby="c-text" placeholder="Say it your way"></textarea><p class="count" id="c-text"><span></span><b></b></p></div>
+      <div id="then"><p><b>Then the second hand says</b><span id="line2"></span></p><button type="button" id="edit">Change it</button></div>
+      <div id="own2" hidden><label class="t" for="two">What the second hand says</label><textarea class="f" id="two" rows="2" aria-describedby="c-two"></textarea><p class="count" id="c-two"><span></span><b></b></p></div></div>
+    <button type="button" class="go" id="play">Try it first</button>
   </form>
   <p class="fine">In the chat it just looks like a cute bird delivery. No login, and nothing is saved: it all lives inside the link.</p>
+  <div id="bar"><p id="msg" role="status"></p><output id="url" hidden></output><div class="do"><button type="button" class="go" id="copy">Copy the link</button><button type="button" class="go" id="share" aria-label="Share the link"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#14284f" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.500 7L12 2.700 16.500 7M6 11H4.500v10h15V11H18"/></svg></button></div></div>
 </section>
 
 <script>
@@ -138,9 +149,11 @@ const BIRDS={
 const NOTES=['Thinking of you.','You know what you did.','This took real effort.','Warmest regards.','Happy birthday, I guess.',
   // add new lines at the end only: links already sent refer to them by position
   'No reason. Just you.','I saw this and thought of you.','Hand-delivered, with love.','My therapist said to express myself.','Please allow one to two business days to recover.','No reply needed.','I’d do both hands, but I’m holding my phone.','You’re my number one.','Per my last email.','This is the nice version.'];
-const OWN='z',MAX=80,HANDS=11;
+// what the second hand says, in the same order
+const SECOND=['Still thinking of you.','And you know what else you did.','I practiced this one too.','Even warmer regards.','And many more.','Okay, there were two reasons.','Then I saw another one.','Your second package has arrived.','We’re making great progress.','Better make it four.','Seriously, don’t get up.','Okay, I put the phone down.','You’re my number two, too.','Please see attached.','This is the other version.'];
+const OWN='z',MAX=80;
 const SITE="sentyouabird.com"; // the only place the address is set
-const D={bird:'pip',to:'',from:'',note:0,text:''};
+const D={bird:'pip',to:'',from:'',note:0,text:'',two:''};
 const LIVE=location.hostname.endsWith(SITE);
 // names: letters only and short, so a link can't carry a message or an address
 const clean=s=>String(s??'').replace(/[^\p{L}\p{M} '’-]/gu,'').replace(/\s+/g,' ').trimStart().slice(0,16);
@@ -149,17 +162,21 @@ const clean=s=>String(s??'').replace(/[^\p{L}\p{M} '’-]/gu,'').replace(/\s+/g,
 const tidy=s=>[...String(s??'').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g,' ').replace(/[\u200b\u200c\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,'').replace(/(\p{M}{2})\p{M}+/gu,'$1').replace(/ +/g,' ').trimStart()].slice(0,MAX).join('');
 const linky=s=>/https?:|javascript:|:\/\/|\bwww\.|[\p{L}\p{N}_-]\.(\p{L}{2,}|xn--)|\d{1,3}(\.\d{1,3}){3}/iu.test(s.normalize('NFKC').replace(/[\u200d\ufe0f\u00ad]/g,'').replace(/[。｡]/g,'.'));
 const words=()=>st.note===OWN?st.text.trim():NOTES[st.note];
+const spare=()=>st.note===OWN?'And one for the road.':SECOND[st.note]; // the second line nobody has to write
+const words2=()=>st.two.trim()||spare();
 // names that match this list are refused. Stored as numbers so the words themselves aren't in the page.
 const NO=new Set('88ogn2 1g4wmwe b99lr8 1w6535h 80vjhs dzx596 1l2wtq7 tr4egj 4l8uxd 1w8m50x 14oshhs 1gdbpeh 14esvst yuis4h czm4fm 6r9mc8 zwanhs 1c3bpa1 1e18x4u 1315qg5 14z2yay a2da3e 14fkbtf fh8483 yvi33c j39b4m 1ps55si 1pemsgz 1tbphlk 1kk5uwh 132vazu 1c1x0mb 1dhrsq8 o5pdfr sxn4eh uvkc9a 1npkzk5 1g9pk3n gngj42 125u7pk 1051mqh 1tuoqs8 ykn8e7 w55gv8 u7890f s31e38 g4hl5y 149dpn3 10xihbf 1q4d1mw 1cbtmcu lxdrc7 1wdg6yr s5z422 1xvmuu4 yy78ri vlvhab 1ry26ve 11r9el9 1ddoja5 54eh8r 1jr5vkk 1kvcsy6 14cidxf 15fvo3p 1jqt9ko 6ichpm 4kf9ut 5d1iqk 1overb1 5pekq6 echygi 12u3rrp 122v6pi 1vzpvf kqad62 1c8m2wt y3t1is ontxxu u7lzta xj2eja 1tcuoy 11uch6r un1mr5 xywv2t 13j1iy5 xl3frw 1tosjm8 5fkre6 pf6qof 1go1ot7 1efyk9h 18wgg9c 9rvjw7 1kkzf58 akzob1 x1xmz0 15dwh5v 1ggxpre 1i3yj7x 1bq7o9k n40ug1 vqsr9y y8p6ip 1hpzul3 1cueqr0 1fcb5zr 8mq52 1r12c85 1syzk2y 7z57n6 33hgq6 ib6vak 134dv3r 18gsa6l 1c2na94 12b2y1 1r4xjqm pkc6pk 1q948f1 eup0uy 5fhcvk 1smf5ui 1ufo855 1ybxhgf 13nicbk 18nq0eq m8ei32 brh71 1ucq2or 1v4u98s 1vogumu 5fy59s 1nhl115 19mj789 1psx3by fzl4jv 1v8ofyi 1dm5kbj 1vtowi7 12puiis 1vuv5pf 1tvfnri a5qwpy f40w0c 1rjsvqj poc4lm 1vzmiu3 10yzs8e 13kncsx wj654u 1lal0hf a8apgu 1n4hbw wy8cc1 1wnhav1 1ero5yx izs1ow ngd4e0 tt040q pmc950 19av8nr ztvlxl 1t559ty 121sfhd 10akjh6 mrsu6h vjlw5w x7il7x tbp2m4 6spr75 l7xjbg 1knrmsl nfucv8 1tuxhuj 1a5zzyy 1ob5fz3 6p3roh 14n8ew9 wmh9h8 mbg6m9 157bpup ndkdrx wccit5 16hao27 91rpop 120hcjv 1mb5nmv vi8muy 1nzcqam 1fop161 1gi04gn lilvxl 1e03p7w 1aphvlf hzk9ts 1pzip5i 1liyc50 krgari khgp2j 1anwssj sjg4eq 7sdb7o y386a6 z50pae c8ply9 eas8sr hmnh4f 11doyfq 131mklk uf6j42 u74m7v pqb3iw 1rnutik nsdvo3 xs3j7f 1esczzy 11jflq4 1usey14 2ht9ig 16rv50m 16dnyit r0t5uz xay6vx mrmald 8b7314 19kmguf 1fhzz46 nwt163 1ks3thr xhzc6m rglo6i 1f5j5w8 18r5y8n allq4i dk39oj 1wfnhou 1tykozq j20mos 13p25qk qd6wld 1go8t7p 1mles8u 1ty090y 1egjov3 1dnuahd 1h0wx5c j11qrf 8mgv39 6w0jqt 6i2x4p 1xx2ura 1p3mt67 1v9ru7m 1fcbu2d 1ogqgnx 10ndumu laaviz w523fq w1l9s4 1rl7kb9 1nqu4as 1ccpx28 vy81mf 1wqvgzk ssbghu 1fm5rbx 4zcphc 8lpilm v498ji emkhou zk9ty6 1meabrc 1oydxjx 7xq180 h7pxr6 16yqbm2 od9mha 1he5fts 1a2g22p wphd59 7uk2rd 1qe90v8 1yv8fki 1nssld6 11ulj2p 1tvl9a4 3ik13n 1ciza6o tq7kni 1gge2th 1dg8m3f 129js7y 1jertsr pamkq8 myq56d 7w1zkr yh71un 1umirh3 q862d5 1htwzzd fumhx4 gdno5 1b2y8p4 8txsmf 2hsnd2 20ekfr b69quo 1x6y0cl fah73a 1unnz1 7w40km 1x5xlh0 1h486qh 13l4tk 1ugtnwd vhj70f clw1s5 1p1uv49 t25yta nbg6i2 1n53h96 p1cssy hto7gk 11y1ged 16z6v31 1jqj1c9 13wa1pi vy4ozg h9nt6m wcukti 12kjkj5 1uhgoic 13mzpo7 5till8 1okesgd 1vglcz2 9xjsia 1m768du 1u1pn4c g9da5x 1ka4a2r 19krjn4 13m8q1n 1algvoo 1yrghbp 10zetl l0zz4 1dx1jgv 19os8wq 13d1t87 14h9oi0 mlvjsb md1uam z0c43p xwdpbt 13ig1zx zmlmab 1erwy28 6kw50h 5xarbk 1dsy0ln 1myapg5 rzttli 1pitohd ivgc33 lxdt34 n1c7v0 146dzz6 1elcbb1 sdgmj6 kh80om b1gnsp 5kl94a spbq3o 17rns84 lz7hy9 19o6l49 1dk255j f79hgw zsp2h0 9epqb5 jbfjhh kjdpu5 s76i2 1aa0xqj hvm7v1 14kgscc 1yddzq2 1qocfay 1wd1mw 43gytd 113cwwa 1mvwv91 nfcaoi 1namj6a 16op402 1y2hwt9 nayebr 1o2jgop f78ij4 1qks5g9 e3mpr4 11mqbgl 3j5yl6 fs58w1 84qyvc 18yxyyv 1frp2cz twnmpf 17kzf1q 124lspt dqnmq7 7i1t5t xsyw2v 1kjgydz susqjs 1kgb3lp 1wz0yt0 hqnql1 2djbfu z75u5u uvnhr9 1etmql8 epwj5s 9qyynr 1kah897 zdy6ru x7iuz1 1nqm4mg 1vyryzl 8z7cva 1vkskck ea048k 1uziv9x 1v7p2w2 1tgyjx psh7qc 1im1d8p 1268lwx io2faw 5kxv08 1ptu9vg sj5aik 17h1sae 1w6c2dd z44rtm 1i69yzg pa6phk nkc195 xoctgw uwgsj6 nb8f4j qga5xj 1t09w01 fee1dy gya38x 1cuncfa q6k64z b94tl5 1rvgq45 1esjfo6 1wf7xev 1qdhp7e 1ggfvb0 1awsnmh a2vy2v 4t3hwe xrk70q 12onwmz 1457wh4 16hxmfc ukzqrm qzq1cl 1lpbm13 1gepina cjpb2n 1uxw5f1 1hj9y7 1scxpmg 1ekl7yh 66cn2q 1mw875m 1n12tf1 4yxmm5 g1066s brtuq5 9tmbxz 1rboshi 1nfucrw 17asdql 1i9u2m9 hh61fw 15ebig8 1dprrmx 19txbxb 1vg72is 1dxaalc 14wfsfd gae535 1gboqho jicnw4 1bp1tsz 1x19c4x 14j5fiz 1a2ymga 19ajlb8 1lqym45 1m2kdun qwxgxs 17jobc 16nvksa 1ymk34a 16lp56n otygr7 1fugwxg 16ics0w zawq1t 1ht857t 2rlvfn t5kgvc h4g14m k09kal 1symhzt 11qjpp1 4ihe5 x47yq8 13o2xwa 1jpkpg0 e2322l 1binbgb 1y399pk 1nc1svm 1imi9vt xh9cxk 195soli 1f6803z 9v2re3 1helk41 1h2crf1 1doclaf 12t5ljw ndf6n4 vyiht8 ol2zpd 1cfvqax dslj0w 1v2clde 1w8bn8t 22fdpv 1sk8q1b 1j9e4h5 1qycymc 1oiflwc csw4ub 14ftks8 y35owh 1qln82x 1294hsr 10aimfi s1vzyf pjzkpo vo3fyy 15rhryp sv15u0 uvk131 gqbw22 vapry0 1akm78h 1minwl4 1l21ax7 1tqq6ma rozh1b 1bot9b8 1xwqj0t 13dvmza 1axourj 1yacnk6 iaa24e 1eqnwet 1vsqmxs 1ekq048 lsgh7e 4su8s4 1s2laok 1lyu1f6 1hyjw1b 1g0mo6i 1e2pgbp 1wa97i eccv2g 1v2m5si 1pytf8a lbld4g 1jtmnbz 1keldis 1quavmd t00fij 1x4elmo 5q8l6p u6ta7s txrwan ivyegv 81661e 1vdtiza uu2rg3 sfnonb 9cnd41 5gsxef sw89d8 56tbpg unpoz4 1wqkpy7 eze0q0 15cyhl1 1m24kth 4vw3ei yqxdwi 1y9t1r4 1hbgyx 1s5tiiq wtd15f 1sqz32n 1t0fziv 1687vgk 17ail8j dikqxq 1xpzijl 1neddkv 1b08wvy ue8jlk xoxiq0 15zhxa5 1v97h22 o3bj36 1emnzhu 1kgfn29 tfb2ic joo34u oa70vd 1sxyixx 12vs8ma 1m3o9fw nisu67 12vdvcr 58tnh4 n7k1v s73fy2 9zngma 1pe98ze 1x1vyv6 yskmue t8oshx 1xn794g in3hbc 19v7bqx tp9tvu 208lr2 142wy69 pdfa6d 1dpejfc fguzlz 1ubp9q2 1grs375 17x62tm 1fpdsi3 1mnte35 ygbf6a 1yawuzt u1ew9x 17zl2bs h5xsf0'.split(' '));
 const sum=w=>{let h=2166136261;for(const c of w)h=Math.imul(h^c.codePointAt(0),16777619);return(h>>>0).toString(36)};
 const rude=n=>{const w=n.toLowerCase().normalize('NFKD').replace(/[^\p{L} ]/gu,'').split(' ');return[...w,w.join('')].some(x=>NO.has(sum(x))||NO.has(sum(x.replace(/s$/,''))))};
 // The whole card lives after the # in the link, lightly scrambled so the names can't be read in the chat.
-// Nothing is stored anywhere. Format before scrambling: bird letter, note (0-9, a-e, or z for their own), to|from, then |phrase for z.
-const link=()=>`${SITE}/#${btoa(String.fromCharCode(...new TextEncoder().encode(`${st.bird[0]}${st.note===OWN?OWN:st.note.toString(36)}${st.to}|${st.from}${st.note===OWN?'|'+st.text.trim():''}`.normalize('NFC')))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}`;
-const own=(k,x)=>{if(k!==OWN)return{note:parseInt(k,36),text:''};const t=tidy(x).trim();return t&&!linky(t)?{note:OWN,text:t}:{note:0,text:''}};
+// Nothing is stored anywhere. Format before scrambling: bird letter, note (0-9, a-e, or z for their own), to|from, then |phrase for z,
+// then a line break and the second phrase if they changed it.
+const link=()=>`${SITE}/#${btoa(String.fromCharCode(...new TextEncoder().encode(`${st.bird[0]}${st.note===OWN?OWN:st.note.toString(36)}${st.to}|${st.from}${st.note===OWN?'|'+st.text.trim():''}${st.two.trim()&&st.two.trim()!==spare()?'\n'+st.two.trim():''}`.normalize('NFC')))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}`;
+const mine=x=>{const t=tidy(x).trim();return linky(t)?'':t};
+const own=(k,x)=>{if(k!==OWN)return{note:parseInt(k,36),text:''};const t=mine(x);return t?{note:OWN,text:t}:{note:0,text:''}};
 function read(h){try{const t=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(h.slice(1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
-  const m=/^([pgd])([0-9a-ez])([^|]*)\|([^|]*)(?:\|([^]*))?$/.exec(t);if(!m)return null;const n=x=>{const c=clean(x).trim();return rude(c)?'':c};
-  return{to:n(m[3]),from:n(m[4]),bird:{p:'pip',g:'gary',d:'dot'}[m[1]],...own(m[2],m[5])}}catch{return null}}
+  const m=/^([pgd])([0-9a-ez])([^|\n]*)\|([^|\n]*)(?:\|([^\n]*))?(?:\n([^]*))?$/.exec(t);if(!m)return null;const n=x=>{const c=clean(x).trim();return rude(c)?'':c};
+  return{to:n(m[3]),from:n(m[4]),bird:{p:'pip',g:'gary',d:'dot'}[m[1]],...own(m[2],m[5]),two:mine(m[6])}}catch{return null}}
 
 /* ---------- drawing ---------- */
 const crest=(t,p)=>t==='pip'?`<path d="M196 140q-26-22-22-46 22 8 28 34 2-34 24-46 10 28-10 58z" fill="${p.b}" stroke="${p.d}" stroke-width="4" stroke-linejoin="round"/>`
@@ -240,6 +257,8 @@ async function arrive(){
   await tween(110,t=>S.sq=mix(1.08,.82,t));await tween(420,t=>S.sq=mix(.82,1,t),E.back);
   while(!calm&&id===run&&!step){await wait(1700);if(id!==run||step)return;S.lid=1;draw();await wait(120);if(id!==run||step)return;S.lid=0;draw();S.lx=[0,-.5,.5][Math.random()*3|0];draw();if(!calm){await tween(130,t=>S.by=-14*t,E.out);await tween(150,t=>S.by=-14*(1-t))}}
 }
+function note(w){const n=$('note'),f=document.createElement('small');f.textContent='From '+st.from;n.textContent=w;if(st.from)n.append(f);n.className=[...w].length>42?'long':'';n.hidden=false;size();
+  if(!calm)n.animate([{transform:'scale(.6) rotate(-4deg)'},{transform:'scale(1.06) rotate(1deg)',offset:.6},{transform:'none'}],{duration:320,easing:'ease-out'})}
 async function reveal(){
   const id=++run,ok=()=>id===run;busy=true;step=1;$('hint').hidden=true;
   Object.assign(S,{by:0,sq:1,lx:0,ly:0,lid:0});S.rw=0;
@@ -262,11 +281,11 @@ async function reveal(){
   $('card').classList.add('loud');$('burst').classList.add('on');jolt();fluff(34);tada();navigator.vibrate?.(60);
   say('You’ve been given the bird');
   await Promise.all([to(S.R,{y:226},220,E.back),tween(380,t=>$('sun')?.setAttribute('r',Math.max(0,176*t)),E.back)]);
-  const w=words()||NOTES[0],f=document.createElement('small');f.textContent='From '+st.from;$('note').textContent=w;if(st.from)$('note').append(f);$('note').className=[...w].length>42?'long':'';$('note').hidden=false;$('hint').hidden=false;$('hint').style.visibility='hidden';$('hint').textContent='There’s more. Tap again';size();
+  note(words()||NOTES[0]);$('hint').hidden=false;$('hint').style.visibility='hidden';$('hint').textContent='There’s more. Tap again';size();
   await wait(900);if(!ok())return;$('hint').style.visibility='';$('tap').setAttribute('aria-label','Tap again');busy=false;
 }
 async function second(){
-  const id=++run;busy=true;step=2;$('hint').style.visibility='hidden';S.lw=0;S.L={x:52,y:640,a:0,o:0};say(st.note===HANDS?'Okay, I put the phone down':'And one for the road');
+  const id=++run;busy=true;step=2;$('hint').style.visibility='hidden';S.lw=0;S.L={x:52,y:640,a:0,o:0};say('Oh look, another one');note(words2());
   tone(180,900,.2,{type:'triangle',v:.2});await to(S.L,{x:70,y:226},260,E.back);if(id!==run)return;honk(1.12);jolt();fluff(16);
   await wait(700);if(id!==run)return;$('hint').textContent='Go on, once more';$('hint').style.visibility='';busy=false;
 }
@@ -279,7 +298,7 @@ async function flock(){
 }
 $('tap').onclick=()=>{wake();if(busy)return;[reveal,second,flock][step]?.()};
 $('again').onclick=()=>arrive();
-$('back').onclick=()=>{[st.to,st.from]=[st.from,st.to];st.note=0;st.text='';keep();go('send')};
+$('back').onclick=()=>{[st.to,st.from]=[st.from,st.to];st.note=0;st.text=st.two='';keep();go('send')};
 $('mute').onclick=()=>{loud=!loud;wake();mark()};
 const mark=()=>{$('wav').style.display=loud?'':'none';$('off').style.display=loud?'none':'';$('mute').setAttribute('aria-pressed',loud);$('mute').setAttribute('aria-label',loud?'Sound is on':'Sound is off')};
 
@@ -289,28 +308,32 @@ NOTES.forEach((n,i)=>$('pick').add(new Option(n,i)));$('pick').add(new Option('W
 const cloud=(x,y,k)=>`<path transform="translate(${x} ${y}) scale(${k})" fill="#fff" d="M0 60q8-44 52-40 22-38 62-18 44-10 48 34 34 4 32 24H-4z"/>`;
 function pose(hop){const p=$('pose');p.innerHTML=cloud(-10,120,.55)+cloud(318,70,.5)+cloud(-330,60,.9)+cloud(560,110,.9)+box(st.to)+`<g class="b">${still(st.bird,'s')}</g>`+hedge;p.querySelector('[data-n]').textContent=st.to;
   if(hop){p.classList.remove('hop');void p.getBoundingClientRect();p.classList.add('hop')}}
-function fresh(){const own=st.note===OWN,bad=own&&linky(st.text);$('own').hidden=!own;$('n').textContent=`${[...st.text].length} / ${MAX}`;$('why').textContent=bad?'No web links, please. If it isn’t one, add a space after the dot.':'';$('why').className=bad?'bad':'';$('url').textContent=bad?SITE:link();$('msg').textContent='';$('msg').className=''}
-function fill(){$('b-'+st.bird).checked=true;$('pick').value=st.note;$('text').value=st.text;$('to').value=st.to;$('from').value=st.from;pose();fresh()}
+const NOLINK='No web links, please. If it isn’t one, add a space after the dot.';
+function count(id,t){const bad=linky(t),[w,n]=$('c-'+id).children;n.textContent=`${[...t].length} / ${MAX}`;w.textContent=bad?NOLINK:'';w.className=bad?'bad':''}
+function fresh(){$('own').hidden=st.note!==OWN;count('text',st.text);count('two',st.two);$('two').placeholder=$('line2').textContent=spare();tell('')}
+function open2(on){$('own2').hidden=!on;$('then').hidden=on}
+function fill(){$('b-'+st.bird).checked=true;$('pick').value=st.note;$('text').value=st.text;$('two').value=st.two;open2(!!st.two);$('to').value=st.to;$('from').value=st.from;pose();fresh()}
 let typing=false;
-function put(t){if(t.id==='text'){const c=tidy(t.value);if(c!==t.value)t.value=c;st.text=c}else{const c=clean(t.value);if(c!==t.value)t.value=c;st[t.id]=c.trim();if(t.id==='to')pose()}fresh();keep()}
+function put(t){if(t.id==='text'||t.id==='two'){const c=tidy(t.value);if(c!==t.value)t.value=c;st[t.id]=c}else{const c=clean(t.value);if(c!==t.value)t.value=c;st[t.id]=c.trim();if(t.id==='to')pose()}fresh();keep()}
 $('form').addEventListener('compositionstart',()=>typing=true);
 $('form').addEventListener('compositionend',e=>{typing=false;put(e.target)});
 $('form').addEventListener('input',e=>{const t=e.target;if(t.name==='bird'){st.bird=t.value;pose(true)}else if(t.id==='pick'){st.note=t.value===OWN?OWN:+t.value;fresh();if(st.note===OWN)$('text').focus();keep();return}else{if(!typing)put(t);return}fresh();keep()});
 $('form').onsubmit=e=>e.preventDefault();
-const tell=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
-const ok=()=>{const b=['to','from'].find(k=>rude(st[k]));let m='',f;if(b){m='Try a different name. That one won’t fly.';f=b}else if(st.note===OWN&&!st.text.trim()){m='Write your phrase first, or pick one from the list.';f='text'}else if(st.note===OWN&&linky(st.text)){m='Take the web link out of your phrase first.';f='text'}
+function tell(t,bad){$('msg').textContent=t;$('msg').className=bad?'bad':'';$('url').hidden=true}
+$('edit').onclick=()=>{open2(true);$('two').focus()};
+const ok=()=>{const b=['to','from'].find(k=>rude(st[k]));let m='',f;if(b){m='Try a different name. That one won’t fly.';f=b}else if(st.note===OWN&&!st.text.trim()){m='Write your phrase first, or pick one from the list.';f='text'}else if(st.note===OWN&&linky(st.text)){m='Take the web link out of your phrase first.';f='text'}else if(linky(st.two)){m='Take the web link out of the second line first.';f='two'}
   tell(m,true);if(f)$(f).focus();return!m};
 $('play').onclick=()=>ok()&&go('card');$('home').onclick=()=>go('card');
 $('share').hidden=!(LIVE&&navigator.share);
 $('share').onclick=()=>ok()&&navigator.share({url:'https://'+link()}).catch(()=>{});
-$('copy').onclick=()=>{if(!ok())return;const no=()=>{getSelection().selectAllChildren($('url'));tell('Press and hold the link above to copy it.')};try{navigator.clipboard.writeText('https://'+link()).then(()=>tell(LIVE?'Copied! Now send it to them.':'Copied! It works once the site is live.')).catch(no)}catch{no()}};
-const hot=window.claude?.hot,keep=()=>hot?.snapshot?.(()=>({bird:st.bird,to:st.to,from:st.from,note:st.note,text:st.text}));
+$('copy').onclick=()=>{if(!ok())return;const no=()=>{tell('Press and hold this link to copy it.');$('url').textContent='https://'+link();$('url').hidden=false;getSelection().selectAllChildren($('url'))};try{navigator.clipboard.writeText('https://'+link()).then(()=>tell(LIVE?'Copied! Now go send it.':'Copied! It works once the site is live.')).catch(no)}catch{no()}};
+const hot=window.claude?.hot,keep=()=>hot?.snapshot?.(()=>({bird:st.bird,to:st.to,from:st.from,note:st.note,text:st.text,two:st.two}));
 // no link: the send form. #bird: the sender trying theirs out. Anything else: a card, or a plain friendly bird if the link is broken.
 let seen=false;
 function show(){const h=location.hash,v=h.length<2||h==='#send'?'send':'card';if(v==='card'){seen=true;if(h!=='#bird')st={...D,...read(h)}}$('home').hidden=!seen;$('card').hidden=v==='send';$('make').hidden=v!=='send';if(v==='send'){run++;fill();scrollTo(0,0)}else arrive()}
 function go(v){const h=v==='send'?'#send':'#bird';if(location.hash===h)show();else location.hash=h}
 addEventListener('hashchange',show);
-function start(d){d=d||{};st={...st,bird:BIRDS[d.bird]?d.bird:st.bird,note:d.note===OWN?OWN:NOTES[d.note]?+d.note:st.note,text:typeof d.text==='string'?tidy(d.text):'',to:typeof d.to==='string'?clean(d.to):st.to,from:typeof d.from==='string'?clean(d.from):st.from};mark();show()}
+function start(d){d=d||{};st={...st,bird:BIRDS[d.bird]?d.bird:st.bird,note:d.note===OWN?OWN:NOTES[d.note]?+d.note:st.note,text:typeof d.text==='string'?tidy(d.text):'',two:typeof d.two==='string'?tidy(d.two):'',to:typeof d.to==='string'?clean(d.to):st.to,from:typeof d.from==='string'?clean(d.from):st.from};mark();show()}
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
