@@ -235,10 +235,25 @@ function tween(ms,fn,e=E.io){const id=run;return new Promise(r=>{if(calm){fn(1);
 const to=(o,v,ms,e)=>{const a={...o};return tween(ms,t=>{for(const k in v)o[k]=mix(a[k],v[k],t)},e)};
 
 /* ---------- sound, only after a tap ---------- */
-let ac,loud=true;
-const hush=()=>{try{ac?.close()}catch{}ac=null};
-const wake=()=>{try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume?.()}catch{}};
-function tone(f0,f1,d,{at=0,type='sine',v=.2}={}){if(!ac||!loud)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.03)}
+let ac,ready,nap,hum,loud=true;
+// iPhones mute web sound when the ringer switch is off, unless the page says it is playing media (iOS 17 and up).
+// Older iPhones have no way to say so, and there a silent clip playing alongside does the same job. Both are let go as soon as the bird is quiet.
+const OLD=!navigator.audioSession&&(/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+function media(on){try{
+  if(navigator.audioSession)navigator.audioSession.type=on?'playback':'auto';
+  else if(on&&OLD){if(!hum){const n=8000,h=new DataView(new ArrayBuffer(44)),w=(o,t)=>[...t].forEach((c,i)=>h.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');h.setUint32(4,36+n,1);w(8,'WAVEfmt ');h.setUint32(16,16,1);h.setUint16(20,1,1);h.setUint16(22,1,1);h.setUint32(24,8000,1);h.setUint32(28,8000,1);h.setUint16(32,1,1);h.setUint16(34,8,1);w(36,'data');h.setUint32(40,n,1);
+    hum=document.createElement('audio');hum.loop=true;hum.setAttribute('playsinline','');hum.setAttribute('x-webkit-airplay','deny');hum.src='data:audio/wav;base64,'+btoa(String.fromCharCode(...new Uint8Array(h.buffer))+'\x80'.repeat(n))}
+    hum.play()?.catch?.(()=>{})}
+  else if(!on&&hum){hum.pause();hum.removeAttribute('src');hum.load();hum=null}
+}catch{}}
+const hush=()=>{clearTimeout(nap);try{ac?.close()?.catch?.(()=>{})}catch{}ac=null;media(false)};
+const wake=()=>{clearTimeout(nap);if(!loud)return;media(true);try{ac??=new (window.AudioContext||window.webkitAudioContext)();ready=Promise.resolve(ac.resume?.());ready.catch(()=>{})}catch{}};
+const doze=()=>{clearTimeout(nap);nap=setTimeout(()=>{try{ac?.suspend()?.catch?.(()=>{})}catch{}media(false)},1600)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hush();else if(busy&&step)wake()});
+function tone(f0,f1,d,{at=0,type='sine',v=.2,late}={}){if(!ac||!loud)return;
+  // still starting up: hold this sound for the moment it is ready, but never save sounds up to play in a heap later
+  if(ac.state!=='running'){if(late)return;const c=ac,n=performance.now();ready?.then(()=>{if(c===ac&&performance.now()-n<800)tone(f0,f1,d,{at:at+.04,type,v,late:1})},()=>{});return}
+  const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.03)}
 const chirp=()=>[0,.13,.3].forEach(a=>tone(2300,3700,.09,{at:a,v:.12}));
 const click=i=>{tone(900+i*38,320+i*20,.045,{type:'square',v:.09})};
 const honk=(k=1,v=.2)=>{tone(330*k,300*k,.34,{type:'sawtooth',v});tone(247*k,224*k,.34,{type:'square',v:v*.6})};
@@ -285,24 +300,24 @@ async function reveal(){
   say('You’ve been given the bird');
   await Promise.all([to(S.R,{y:226},220,E.back),tween(380,t=>$('sun')?.setAttribute('r',Math.max(0,176*t)),E.back)]);
   note(words()||NOTES[0]);$('hint').hidden=false;$('hint').style.visibility='hidden';$('hint').textContent='There’s more. Tap again';size();
-  await wait(900);if(!ok())return;$('hint').style.visibility='';$('tap').setAttribute('aria-label','Tap again');busy=false;
+  await wait(900);if(!ok())return;$('hint').style.visibility='';$('tap').setAttribute('aria-label','Tap again');busy=false;doze();
 }
 async function second(){
   const id=++run;busy=true;step=2;$('hint').style.visibility='hidden';S.lw=0;S.L={x:52,y:640,a:0,o:0};say('Oh look, another one');note(words2());
   tone(180,900,.2,{type:'triangle',v:.2});await to(S.L,{x:70,y:226},260,E.back);if(id!==run)return;honk(1.12);jolt();fluff(16);
-  await wait(700);if(id!==run)return;$('hint').textContent='Go on, once more';$('hint').style.visibility='';busy=false;
+  await wait(700);if(id!==run)return;$('hint').textContent='Go on, once more';$('hint').style.visibility='';busy=false;doze();
 }
 async function flock(){
   const id=++run;busy=true;step=3;$('hint').hidden=true;$('tap').hidden=true;say('The whole flock says hi');
   const xs=[[8,'gary',1,452],[392,'dot',-1,452],[152,'dot',-1,500],[248,'gary',1,500],[-90,'pip',1,462],[490,'pip',-1,462],[-190,'dot',1,456],[590,'gary',-1,456],[-300,'gary',1,462],[700,'dot',-1,462]];
   const of=f=>xs.filter(b=>(b[3]===500)===f).map(([x,t,s])=>mini(t,x,s)).join('');$('flock').innerHTML=of(false);$('front').innerHTML=of(true);
   xs.forEach(async([x,,,y],i)=>{await wait(i*110);if(id!==run)return;honk(1.5+(i%4)*.18,.09);const g=$('stage').querySelector(`[data-m="${x}"]`);await tween(300,t=>g.setAttribute('transform',`translate(${x} ${mix(700,y,t)})`),E.back)});
-  await wait(1100);if(id!==run)return;fluff(24);$('end').hidden=false;size();busy=false;
+  await wait(1100);if(id!==run)return;fluff(24);$('end').hidden=false;size();busy=false;doze();
 }
 $('tap').onclick=()=>{wake();if(busy)return;[reveal,second,flock][step]?.()};
 $('again').onclick=()=>arrive();
 $('back').onclick=()=>{if(trying)return leave();[st.to,st.from]=[st.from,st.to];st.note=0;st.text=st.two='';keep();go('send')};
-$('mute').onclick=()=>{loud=!loud;wake();mark()};
+$('mute').onclick=()=>{loud=!loud;if(!loud)hush();else if(busy&&step)wake();mark()};
 const mark=()=>{$('wav').style.display=loud?'':'none';$('off').style.display=loud?'none':'';$('mute').setAttribute('aria-pressed',loud);$('mute').setAttribute('aria-label',loud?'Sound is on':'Sound is off')};
 
 /* ---------- send screen ---------- */
